@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } f
 import { radius, space, TOUCH_TARGET, useTheme } from '@/theme';
 
 import { AppText } from './app-text';
+import { Flag } from './flag';
 import { Icon, type IconName } from './icon';
 import { Tappable } from './tappable';
 
@@ -28,6 +29,8 @@ type Props = {
   small?: boolean;
   /** Coloured marker before the label, used as a map legend. */
   dot?: string;
+  /** Country code whose flag is shown before the label. */
+  flag?: string;
   /** Keeps firing while held; `onPress` must then not depend on the last render. */
   repeat?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -45,6 +48,7 @@ export function Button({
   pill,
   small,
   dot,
+  flag,
   repeat,
   style,
 }: Props) {
@@ -89,6 +93,7 @@ export function Button({
         style,
       ]}>
       {dot && <View style={[styles.dot, { backgroundColor: dot }]} />}
+      {flag && <Flag code={flag} />}
       {loading ? (
         <ActivityIndicator size="small" color={color} />
       ) : (

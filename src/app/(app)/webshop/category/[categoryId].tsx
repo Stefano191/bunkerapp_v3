@@ -17,7 +17,7 @@ import {
   type Item,
 } from '@/data/remote/webshop';
 import { useAsync } from '@/data/use-async';
-import { COUNTRY_KEYS } from '@/features/webshop/countries';
+import { countryLabel } from '@/domain/countries';
 import { Field } from '@/features/webshop/field';
 import { CartLink, WebshopPage } from '@/features/webshop/webshop-page';
 import { formatNumber } from '@/i18n/format';
@@ -99,7 +99,8 @@ function Items({ api, categoryId }: { api: RemoteApi; categoryId: number | null 
       label: t('webshop.webshop_popup_items.filters.builders'),
       options: unique(items.map((i) => i.builder)).map((builder) => ({
         key: builder,
-        label: t(`location_flag_countries.${COUNTRY_KEYS[builder]}`, { defaultValue: builder }),
+        flag: builder,
+        label: countryLabel(builder, t, i18n.language),
         selected: builders.includes(builder),
         onPress: () => setBuilders(toggle(builders, builder)),
       })),

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { WithFlag } from '@/components/flag';
 import { Tappable } from '@/components/tappable';
 import type { RemoteApi } from '@/data/remote/api';
 import { recordImageUrl, type PhotoEntry } from '@/data/remote/profile';
@@ -86,9 +87,11 @@ function PhotoGrid({ api, photos }: { api: RemoteApi; photos: PhotoEntry[] }) {
             <AppText variant="small" numberOfLines={1}>
               {photo.name}
             </AppText>
-            <AppText variant="small" muted numberOfLines={1}>
-              {details[index]}
-            </AppText>
+            <WithFlag place={photo.place} size={14}>
+              <AppText variant="small" muted numberOfLines={1}>
+                {details[index]}
+              </AppText>
+            </WithFlag>
           </Tappable>
         </View>
       ))}

@@ -24,6 +24,7 @@ import {
   undo,
   type EditState,
 } from '@/features/photos/editor/state';
+import { follow, keepWithin, measure, rest } from '@/features/photos/zoom';
 
 const photo = { width: 4000, height: 3000 };
 
@@ -200,4 +201,52 @@ test('the EXIF orientation is read and reset in a copy', () => {
   }
   const plain = new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, 0]);
   expect(neutralizeOrientation(plain)).toEqual({ bytes: plain, orientation: 1 });
+});
+
+test('pinching keeps the photo under the fingers, also when one is lifted', () => {
+  const middle = { x: 200, y: 400 };
+  const start = [
+    { id: 0, x: 150, y: 400 },
+    { id: 1, x: 250, y: 400 },
+  ];
+  const grip = { ...measure(start, middle), from: { scale: 1, x: 0, y: 0 } };
+
+  // Twice as far apart around a point 40 to the right of the middle.
+  const spread = [
+    { id: 0, x: 140, y: 400 },
+    { id: 1, x: 340, y: 400 },
+  ];
+  const zoomed = follow(grip, spread, middle, 1, 5);
+  expect(zoomed).toEqual({ scale: 2, x: 40, y: 0 });
+
+  // A new grip with the finger that stayed: nothing moves until it does.
+  const one = [spread[1]];
+  const after = { ...measure(one, middle), from: zoomed };
+  expect(follow(after, one, middle, 1, 5)).toEqual(zoomed);
+  expect(follow(after, [{ id: 1, x: 330, y: 420 }], middle, 1, 5)).toEqual({
+    scale: 2,
+    x: 30,
+    y: 20,
+  });
+});
+
+test('a released photo comes to rest within the zoom range and the view', () => {
+  const bound = (scale: number) => ({ x: (scale - 1) * 200, y: 0 });
+
+  // Zoomed out too far: back to the whole photo, in the middle.
+  expect(rest({ scale: 0.8, x: 30, y: 10 }, { x: 0, y: 0 }, 5, bound)).toEqual({
+    scale: 1,
+    x: 0,
+    y: 0,
+  });
+  // Too far in: shrinks around the fingers.
+  expect(rest({ scale: 10, x: 0, y: 0 }, { x: 100, y: 0 }, 5, bound)).toEqual({
+    scale: 5,
+    x: 50,
+    y: 0,
+  });
+  // Dragging on keeps a photo that lies further out where it is, not beyond.
+  expect(keepWithin(310, 300, 200)).toBe(300);
+  expect(keepWithin(250, 300, 200)).toBe(250);
+  expect(keepWithin(-260, 0, 200)).toBe(-200);
 });

@@ -5,8 +5,24 @@
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <title>%WEB_TITLE%</title>
-    <link rel="manifest" href="/manifest.json" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <script>
+      // The app can live in any folder of a website: that is everything before its
+      // first page in the address. Files are then loaded relative to that folder.
+      (function () {
+        var pages =
+          /\/(account|chat|contributions|forgot-password|library|location|navigate|new-location|new-uploads|profile|register|report|saved|settings|sign-in|support|type|upload|webshop)(\/|$)/;
+        var path = location.pathname.replace(/\/index\.html$/, '/');
+        var at = path.search(pages);
+        // One leading slash, so an address like //other.site cannot redirect the files.
+        var folder = (at < 0 ? path : path.slice(0, at)).replace(/^\/+|\/+$/g, '');
+        window.__APP_FOLDER__ = folder ? '/' + folder : '';
+        var base = document.createElement('base');
+        base.href = window.__APP_FOLDER__ + '/';
+        document.head.appendChild(base);
+      })();
+    </script>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
     <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
       /* These styles make the body full-height */

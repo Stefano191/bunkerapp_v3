@@ -8,6 +8,7 @@ import { useState } from 'react';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { WithFlag } from '@/components/flag';
 import { Icon } from '@/components/icon';
 import { Tappable } from '@/components/tappable';
 import { useThumbnails } from '@/data/use-thumbnails';
@@ -140,9 +141,13 @@ export function TargetCard({
               </AppText>
               <View style={styles.label}>
                 <View style={[styles.dot, { backgroundColor: color }]} />
-                <AppText variant="small" muted numberOfLines={1} style={styles.shrink}>
-                  {[t(`app.status.${target.status}`), target.place].filter(Boolean).join(' · ')}
-                </AppText>
+                <View style={styles.shrink}>
+                  <WithFlag place={target.place} size={14}>
+                    <AppText variant="small" muted numberOfLines={1}>
+                      {[t(`app.status.${target.status}`), target.place].filter(Boolean).join(' · ')}
+                    </AppText>
+                  </WithFlag>
+                </View>
               </View>
             </View>
             <View style={styles.way}>

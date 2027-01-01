@@ -12,6 +12,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { flagSource, flagUri } from '@/components/flag';
+
 import { DRAWING_SOURCE, drawingData, drawingLayers } from './drawing';
 import { measureCollection, singlePoint } from './geojson';
 import { createHandles } from './handles.web';
@@ -31,8 +33,6 @@ import { FloatingPin } from './pin-shape';
 import { cameraPitch, reliefView } from './relief';
 import {
   FILTERED_SOURCES,
-  flagUrl,
-  isFlagImage,
   PHOTO_IMAGE_LIMIT,
   PHOTO_SOURCE,
   photoCollection,
@@ -41,8 +41,9 @@ import {
   SERVER_INTERACTIVE,
 } from './server-layers';
 
-// Copied into public/ by scripts/copy-maplibre-worker.js.
-setWorkerUrl('/maplibre-gl-worker.mjs');
+// Copied into public/ by scripts/copy-maplibre-worker.js. Found relative to the folder
+// the app is served from.
+setWorkerUrl(new URL('maplibre-gl-worker.mjs', document.baseURI).href);
 
 /** Extra pixels around a click, so small dots are easy to hit. */
 const HIT_SLOP = 8;
@@ -105,10 +106,10 @@ export function LocationMap(props: LocationMapProps) {
 
     // Country flags are loaded when a marker first needs one.
     instance.on('styleimagemissing', async ({ id }: { id: string }) => {
-      const current = latest.current.content;
-      if (!isFlagImage(id)) return;
+      const source = flagSource(id);
+      if (source === undefined) return;
       try {
-        const image = await instance.loadImage(flagUrl(current.textureBase, id));
+        const image = await instance.loadImage(flagUri(source));
         if (instance.style && !instance.hasImage(id)) instance.addImage(id, image.data);
       } catch {
         // A missing flag only leaves the plain marker.

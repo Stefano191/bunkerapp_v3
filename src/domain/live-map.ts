@@ -29,55 +29,7 @@ export const WAR_CODES: Record<Period, string[]> = {
   'cold-war': ['COLD_WAR'],
 };
 
-/** Country codes used by the `icon` tile property (builder) and their translation keys. */
-const BUILDER_LIST: [code: string, key: string][] = [
-  ['de', 'Duitsland'],
-  ['nl', 'Nederland'],
-  ['fr', 'Frankrijk'],
-  ['be', 'België'],
-  ['gb', 'Engeland'],
-  ['us', 'Amerika'],
-  ['ca', 'Canada'],
-  ['pl', 'Polen'],
-  ['ru', 'Rusland'],
-  ['it', 'Italië'],
-  ['cz', 'Tsjechië'],
-  ['at', 'Oostenrijk'],
-  ['ch', 'Zwitserland'],
-  ['dk', 'Denemarken'],
-  ['no', 'Noorwegen'],
-  ['se', 'Zweden'],
-  ['fi', 'Finland'],
-  ['es', 'Spanje'],
-  ['pt', 'Portugal'],
-  ['hu', 'Hongarije'],
-  ['ro', 'Roemenië'],
-  ['bg', 'Bulgarije'],
-  ['gr', 'Griekenland'],
-  ['tr', 'Turkije'],
-  ['lu', 'Luxemburg'],
-  ['lv', 'Letland'],
-  ['lt', 'Litouwen'],
-  ['ee', 'Estland'],
-  ['sk', 'Slowakije'],
-  ['si', 'Slovenië'],
-  ['hr', 'Kroatië'],
-  ['rs', 'Serbia'],
-  ['ua', 'Oekraïne'],
-  ['by', 'Wit-Rusland'],
-  ['ie', 'Ierland'],
-  ['ddr', 'Oost Duitsland (DDR)'],
-  ['jp', 'Japan'],
-  ['au', 'Australie'],
-  ['nz', 'Nieuw Zeeland'],
-  ['navo', 'NAVO'],
-  ['jood', 'Joodse gemeenschap'],
-];
-
-/** Builders with a flag on the map. */
-export const FLAG_CODES = BUILDER_LIST.map(([code]) => code);
-export const builderKey = (code: string) =>
-  `location_flag_countries.${BUILDER_LIST.find(([c]) => c === code)?.[1] ?? 'onbekend'}` as const;
+/** Country codes used by the `icon` tile property are in src/domain/countries.ts. */
 
 /** Values of the `type` tile property and their translation keys. */
 export const PLACE_TYPES = [

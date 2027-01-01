@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -10,7 +11,9 @@ import {
   type Filters,
   type SavedFilter,
 } from '@/domain/filters';
-import { builderKey, FLAG_CODES, PLACE_TYPES, warKey, WARS } from '@/domain/live-map';
+import { PLACE_TYPES, warKey, WARS } from '@/domain/live-map';
+import { TextField } from '@/features/contributions/common';
+import { useBuilders } from '@/state/countries';
 import { space, useTheme } from '@/theme';
 
 type Props = { filters: Filters; onChange: (filters: Filters) => void };
@@ -59,6 +62,8 @@ export function FilterPanel({
     { value: 'unvisited', label: t('app.explore.notVisited') },
   ];
   const clean = countActiveFilters(filters) === 0 && filters.query === '';
+  const [builderSearch, setBuilderSearch] = useState('');
+  const builders = useBuilders(builderSearch);
 
   const groups = (
     <>
@@ -87,18 +92,6 @@ export function FilterPanel({
           />
         ))}
       </Group>
-      <Group title={t('map_filter_popup.items.builder')}>
-        {FLAG_CODES.map((code) => (
-          <Button
-            key={code}
-            pill
-            small
-            label={t(builderKey(code))}
-            selected={filters.builders.includes(code)}
-            onPress={() => onChange({ ...filters, builders: toggleValue(filters.builders, code) })}
-          />
-        ))}
-      </Group>
       <Group title={t('app.explore.myPlaces')}>
         {saved.map(({ value, label }) => (
           <Button
@@ -108,6 +101,28 @@ export function FilterPanel({
             label={label}
             selected={filters.saved === value}
             onPress={() => onChange({ ...filters, saved: filters.saved === value ? 'all' : value })}
+          />
+        ))}
+      </Group>
+      {/* Last, as it is by far the longest. */}
+      <Group title={t('map_filter_popup.items.builder')}>
+        <View style={styles.search}>
+          <TextField
+            label={t('new_location.picker.steps.3.builder.title')}
+            value={builderSearch}
+            autoCorrect={false}
+            onChangeText={setBuilderSearch}
+          />
+        </View>
+        {builders.map(({ code, label }) => (
+          <Button
+            key={code}
+            pill
+            small
+            flag={code}
+            label={label}
+            selected={filters.builders.includes(code)}
+            onPress={() => onChange({ ...filters, builders: toggleValue(filters.builders, code) })}
           />
         ))}
       </Group>
@@ -147,4 +162,5 @@ const styles = StyleSheet.create({
   group: { gap: space.s },
   title: { fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.s },
+  search: { width: '100%' },
 });

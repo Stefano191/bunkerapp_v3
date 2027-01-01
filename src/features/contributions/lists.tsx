@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { WithFlag } from '@/components/flag';
 import { Card } from '@/components/page';
 import { StateView } from '@/components/state-view';
 import type { ListedPlace } from '@/data/remote/contributions';
@@ -89,11 +90,13 @@ export function PlaceCard({ place }: { place: ListedPlace }) {
         </View>
         <View style={styles.text}>
           <AppText variant="heading">{place.name}</AppText>
-          <AppText variant="small" muted>
-            {[place.demolished ? t('app.status.demolished') : '', place.place]
-              .filter(Boolean)
-              .join(' · ')}
-          </AppText>
+          <WithFlag place={place.place} size={14}>
+            <AppText variant="small" muted>
+              {[place.demolished ? t('app.status.demolished') : '', place.place]
+                .filter(Boolean)
+                .join(' · ')}
+            </AppText>
+          </WithFlag>
           {place.reporter ? (
             <AppText variant="small" muted>
               {place.reporter}

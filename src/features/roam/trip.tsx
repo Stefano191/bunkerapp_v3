@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { WithFlag } from '@/components/flag';
 import { Icon } from '@/components/icon';
 import { SheetModal } from '@/components/sheet-modal';
 import { Tappable } from '@/components/tappable';
@@ -122,9 +123,11 @@ export function TripSummary({
           <Icon name="visited" color={theme.accent} size={22} />
           <View style={styles.name}>
             <AppText numberOfLines={1}>{place.name}</AppText>
-            <AppText variant="small" muted numberOfLines={1}>
-              {place.place}
-            </AppText>
+            <WithFlag place={place.place} size={14}>
+              <AppText variant="small" muted numberOfLines={1}>
+                {place.place}
+              </AppText>
+            </WithFlag>
           </View>
           <Icon name="chevron" color={theme.textMuted} />
         </Tappable>

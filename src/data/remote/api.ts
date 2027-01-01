@@ -28,6 +28,7 @@ import {
   nearbySchema,
   newsSchema,
   searchSchema,
+  serverCountriesSchema,
   serverStyleSchema,
   userStatsSchema,
 } from './schemas';
@@ -251,6 +252,13 @@ export function createRemoteApi(options: {
     service,
     imageUrl,
     get,
+
+    /** The countries in the server's list. A refusal here never signs the user out. */
+    async countries() {
+      const url = `${service}/location/countries`;
+      const response = await request(fetchImpl, url, { headers });
+      return serverCountriesSchema.parse(await response.json());
+    },
 
     /** Writes (uploads, reports, profile changes). Send JSON objects or FormData. */
     async send<T extends z.ZodType>(

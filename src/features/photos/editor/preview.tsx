@@ -15,13 +15,11 @@ import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 import {
   GestureDetector,
-  useExclusiveGestures,
   usePanGesture,
-  usePinchGesture,
   useSimultaneousGestures,
-  useTapGesture,
 } from 'react-native-gesture-handler';
 
+import { follow, measure, type Finger, type Grip } from '../zoom';
 import { vignetteAmount } from './color';
 import { Action } from './controls';
 import {
@@ -53,6 +51,12 @@ const MAX_ZOOM = 8;
 const GRAB = 30;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+/** Keeps browsers from zooming or scrolling the page while drawing and pinching. */
+const NO_BROWSER_GESTURES =
+  Platform.OS === 'web'
+    ? ({ touchAction: 'none', userSelect: 'none' } as unknown as ViewStyle)
+    : null;
 
 /** Where everything lands on a canvas of the given size. */
 function place(state: EditState, source: Size, canvas: Size, cropping: boolean, zoom: Zoom) {
@@ -251,31 +255,30 @@ export function Preview({
 
   /** Applies a zoom, never moving the picture out of sight. */
   const keepInView = (next: Zoom) => {
-    const width = view.crop.width * view.fit * next.scale;
-    const height = view.crop.height * view.fit * next.scale;
-    const limitX = Math.max(0, (width - size.width) / 2 + 40);
-    const limitY = Math.max(0, (height - size.height) / 2 + 40);
-    setZoom({
-      scale: next.scale,
-      x: clamp(next.x, -limitX, limitX),
-      y: clamp(next.y, -limitY, limitY),
-    });
+    let kept = NO_ZOOM;
+    if (next.scale > 1.001) {
+      const width = view.crop.width * view.fit * next.scale;
+      const height = view.crop.height * view.fit * next.scale;
+      const limitX = Math.max(0, (width - size.width) / 2 + 40);
+      const limitY = Math.max(0, (height - size.height) / 2 + 40);
+      kept = {
+        scale: next.scale,
+        x: clamp(next.x, -limitX, limitX),
+        y: clamp(next.y, -limitY, limitY),
+      };
+    }
+    zoomRef.current = kept;
+    setZoom(kept);
   };
 
-  /** Zooms around `at`, keeping the point that was under `from` under it. */
-  const zoomTo = (scale: number, at: Point, from: Point, start: Zoom) => {
+  /** Zooms keeping what is under `at` (a point on the canvas) in place. */
+  const zoomTo = (scale: number, at: Point) => {
     const next = clamp(scale, 1, MAX_ZOOM);
-    if (next <= 1.001) {
-      setZoom(NO_ZOOM);
-      return;
-    }
-    const middle = { x: size.width / 2, y: size.height / 2 };
-    const ratio = next / start.scale;
-    keepInView({
-      scale: next,
-      x: at.x - ratio * (from.x - middle.x - start.x) - middle.x,
-      y: at.y - ratio * (from.y - middle.y - start.y) - middle.y,
-    });
+    const { x, y, scale: from } = zoomRef.current;
+    const ratio = next / from;
+    const dx = at.x - size.width / 2;
+    const dy = at.y - size.height / 2;
+    keepInView({ scale: next, x: dx - (dx - x) * ratio, y: dy - (dy - y) * ratio });
   };
 
   // --- Crop handles ------------------------------------------------------------
@@ -324,10 +327,12 @@ export function Preview({
     },
   });
 
-  // --- Drawing ------------------------------------------------------------------
+  // --- Drawing, dragging and pinching ----------------------------------------------
 
-  const stroke = useRef<{ mark: Mark; start: Point; last: Point } | null>(null);
-  const moving = useRef<{ zoom: Zoom; start: Point } | null>(null);
+  const zoomRef = useRef(zoom);
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
   const spaceHeld = useRef(false);
   const drawingNow = tool === 'draw' && !comparing;
   const freehand = drawing.kind === 'pen' || drawing.kind === 'blur' || drawing.kind === 'pixelate';
@@ -382,112 +387,99 @@ export function Preview({
 
   const addMark = (mark: Mark) => onCommit({ ...state, marks: [...state.marks, mark] });
 
-  const pressed = useRef<Point>({ x: 0, y: 0 });
-  const drawPan = usePanGesture({
-    enabled: drawingNow,
-    runOnJS: true,
-    minDistance: 3,
-    maxPointers: 1,
-    onBegin: (event) => {
-      pressed.current = { x: event.x, y: event.y };
-    },
-    onActivate: (event) => {
-      const start = pressed.current;
-      if (spaceHeld.current) {
-        moving.current = { zoom, start: { x: event.x, y: event.y } };
-        return;
-      }
-      stroke.current = { mark: markAt(start, event, null), start, last: event };
-      setLive(stroke.current.mark);
-    },
-    onUpdate: (event) => {
-      const move = moving.current;
-      if (move) {
-        keepInView({
-          scale: move.zoom.scale,
-          x: move.zoom.x + event.x - move.start.x,
-          y: move.zoom.y + event.y - move.start.y,
-        });
-        return;
-      }
-      const current = stroke.current;
-      // Points closer than this add nothing to the line.
-      if (!current || Math.hypot(event.x - current.last.x, event.y - current.last.y) < 2) return;
-      current.mark = markAt(current.start, event, current.mark);
-      current.last = { x: event.x, y: event.y };
-      setLive(current.mark);
-    },
-    onFinalize: () => {
-      const current = stroke.current;
-      stroke.current = null;
-      moving.current = null;
+  /** One touch, from the first finger down until the last one is lifted. */
+  const touch = useRef<{
+    start: Point;
+    /** The last point added to a line. */
+    last: Point;
+    moving: boolean;
+    /** Two fingers zoom and never draw, also after one of them is lifted. */
+    multi: boolean;
+    mark: Mark | null;
+    fingers: string;
+    grip: Grip | null;
+    cancelled: boolean;
+  } | null>(null);
+
+  const track = (fingers: Finger[]) => {
+    const current = touch.current;
+    if (!current || fingers.length === 0) return;
+    const point = { x: fingers[0].x, y: fingers[0].y };
+    if (fingers.length > 1 && !current.multi) {
+      current.multi = true;
+      current.mark = null;
       setLive(null);
-      if (current) addMark(current.mark);
-    },
-  });
+    }
+    current.moving ||=
+      current.multi || Math.hypot(point.x - current.start.x, point.y - current.start.y) >= 3;
+    if (!current.moving) return;
+    if (drawingNow && !current.multi && !spaceHeld.current) {
+      // Points closer than this add nothing to the line.
+      if (current.mark && Math.hypot(point.x - current.last.x, point.y - current.last.y) < 2) return;
+      current.mark = markAt(current.start, point, current.mark);
+      current.last = point;
+      setLive(current.mark);
+      return;
+    }
+    if (!current.multi && zoomRef.current.scale <= 1) return;
+    const middle = { x: size.width / 2, y: size.height / 2 };
+    const ids = fingers
+      .map((finger) => finger.id)
+      .sort()
+      .join();
+    // A finger joined or left: take hold of the photo as it is now, so nothing jumps.
+    if (ids !== current.fingers || !current.grip) {
+      current.fingers = ids;
+      current.grip = { ...measure(fingers, middle), from: zoomRef.current };
+      return;
+    }
+    keepInView(follow(current.grip, fingers, middle, 1, MAX_ZOOM));
+  };
 
-  const dot = useTapGesture({
-    enabled: drawingNow && freehand,
-    runOnJS: true,
-    maxDistance: 3,
-    onDeactivate: (event) => {
-      if (event.canceled) return;
-      const mark = markAt(event, event, null);
-      if ('points' in mark) addMark({ ...mark, points: mark.points.slice(0, 2) });
-    },
-  });
-
-  // --- Zooming ------------------------------------------------------------------
-
-  const pinchStart = useRef<{ zoom: Zoom; focal: Point } | null>(null);
-  const pinch = usePinchGesture({
+  const navigate = usePanGesture({
     enabled: !cropping && !comparing,
     runOnJS: true,
-    onActivate: (event) => {
-      // A second finger means zooming, not drawing.
-      stroke.current = null;
+    onTouchesDown: (event) => {
+      if (event.allTouches.length === event.changedTouches.length) {
+        const { x, y } = event.allTouches[0];
+        touch.current = {
+          start: { x, y },
+          last: { x, y },
+          moving: false,
+          multi: false,
+          mark: null,
+          fingers: '',
+          grip: null,
+          cancelled: false,
+        };
+      }
+      track(event.allTouches);
+    },
+    onTouchesMove: (event) => track(event.allTouches),
+    onTouchesUp: (event) =>
+      track(
+        event.allTouches.filter(
+          (finger) => !event.changedTouches.some((lifted) => lifted.id === finger.id),
+        ),
+      ),
+    onTouchesCancel: () => {
+      if (touch.current) touch.current.cancelled = true;
+    },
+    onFinalize: () => {
+      const done = touch.current;
+      touch.current = null;
       setLive(null);
-      pinchStart.current = { zoom, focal: { x: event.focalX, y: event.focalY } };
-    },
-    onUpdate: (event) => {
-      const start = pinchStart.current;
-      if (!start) return;
-      zoomTo(
-        start.zoom.scale * event.scale,
-        { x: event.focalX, y: event.focalY },
-        start.focal,
-        start.zoom,
-      );
-    },
-    onFinalize: () => {
-      pinchStart.current = null;
+      if (!done || done.cancelled || done.multi || !drawingNow) return;
+      if (done.mark) {
+        addMark(done.mark);
+      } else if (freehand && !done.moving) {
+        const mark = markAt(done.start, done.start, null);
+        if ('points' in mark) addMark({ ...mark, points: mark.points.slice(0, 2) });
+      }
     },
   });
 
-  const movePan = usePanGesture({
-    enabled: !cropping && tool !== 'draw' && zoom.scale > 1,
-    runOnJS: true,
-    maxPointers: 1,
-    onActivate: (event) => {
-      moving.current = { zoom, start: { x: event.x, y: event.y } };
-    },
-    onUpdate: (event) => {
-      const move = moving.current;
-      if (!move || pinchStart.current) return;
-      keepInView({
-        scale: move.zoom.scale,
-        x: move.zoom.x + event.x - move.start.x,
-        y: move.zoom.y + event.y - move.start.y,
-      });
-    },
-    onFinalize: () => {
-      moving.current = null;
-    },
-  });
-
-  // A tap only counts when no line was drawn.
-  const draw = useExclusiveGestures(drawPan, dot);
-  const gesture = useSimultaneousGestures(cropPan, draw, pinch, movePan);
+  const gesture = useSimultaneousGestures(cropPan, navigate);
 
   // --- Mouse and keyboard ----------------------------------------------------------
 
@@ -503,7 +495,7 @@ export function Preview({
         const bounds = (container.current as unknown as HTMLElement).getBoundingClientRect();
         const at = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
         const factor = Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.0015));
-        zoomTo(zoom.scale * factor, at, at, zoom);
+        zoomTo(zoomRef.current.scale * factor, at);
       },
       hover: (point) => {
         const handle = cropping ? handleAt(view.box, point) : null;
@@ -552,7 +544,11 @@ export function Preview({
           ref={container}
           collapsable={false}
           accessibilityLabel={t('app.editor.canvas')}
-          style={[styles.fill, cursor ? ({ cursor } as unknown as ViewStyle) : null]}
+          style={[
+            styles.fill,
+            NO_BROWSER_GESTURES,
+            cursor ? ({ cursor } as unknown as ViewStyle) : null,
+          ]}
           onLayout={(event) =>
             setSize({
               width: event.nativeEvent.layout.width,

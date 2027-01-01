@@ -256,7 +256,7 @@ export function FilterPanel({
 
   return (
     <View style={styles.panel}>
-      {state.filter !== 'none' && (
+      {state.filter !== 'none' ? (
         <Slider
           label={t('app.editor.filters.strength')}
           value={Math.round(state.strength * 100)}
@@ -266,6 +266,9 @@ export function FilterPanel({
           onChange={(value) => onDraft({ ...state, strength: value / 100 })}
           onCommit={(value) => onCommit({ ...state, strength: value / 100 })}
         />
+      ) : (
+        // Below the photo, choosing a filter must not make the photo jump.
+        !wide && <View style={styles.sliderSpace} />
       )}
       <Row wide={wide}>{choices}</Row>
     </View>
@@ -488,6 +491,7 @@ const styles = StyleSheet.create({
   fill: { width: '100%', height: '100%' },
   filterName: { color: DARK.textMuted, fontSize: 12, lineHeight: 16 },
   filterChosen: { color: DARK.accent, fontWeight: '700' },
+  sliderSpace: { height: 60 },
   colors: { flexDirection: 'row', justifyContent: 'center', gap: space.s, flexWrap: 'wrap' },
   swatchRing: {
     width: 36,
@@ -506,7 +510,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.35)',
   },
-  footnote: { flexDirection: 'row', alignItems: 'center', gap: space.s },
+  footnote: { flexDirection: 'row', alignItems: 'center', gap: space.s, minHeight: 40 },
   grow: { flex: 1 },
   hint: { color: DARK.textMuted },
   light: { color: DARK.text },

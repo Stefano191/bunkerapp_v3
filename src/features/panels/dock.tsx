@@ -13,6 +13,7 @@ import Animated, {
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { WithFlag } from '@/components/flag';
 import { Icon } from '@/components/icon';
 import { Surface } from '@/components/surface';
 import { radius, space, useTheme } from '@/theme';
@@ -168,9 +169,11 @@ function DockPanel({
                 {panel.title}
               </AppText>
               {panel.subtitle ? (
-                <AppText variant="small" style={{ color: theme.onChromeMuted }} numberOfLines={1}>
-                  {panel.subtitle}
-                </AppText>
+                <WithFlag place={panel.subtitle} size={14}>
+                  <AppText variant="small" style={{ color: theme.onChromeMuted }} numberOfLines={1}>
+                    {panel.subtitle}
+                  </AppText>
+                </WithFlag>
               ) : null}
             </View>
             <Button

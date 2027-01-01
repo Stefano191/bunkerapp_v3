@@ -7,7 +7,7 @@ let canvasKit: Promise<void> | undefined;
 
 export async function loadEditor() {
   canvasKit ??= import('@shopify/react-native-skia/lib/module/web').then(({ LoadSkiaWeb }) =>
-    LoadSkiaWeb({ locateFile: () => '/canvaskit.wasm' }),
+    LoadSkiaWeb({ locateFile: () => new URL('canvaskit.wasm', document.baseURI).href }),
   );
   try {
     await canvasKit;

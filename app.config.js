@@ -24,8 +24,12 @@ module.exports = ({ config }) => {
     }),
   );
 
+  // scripts/build-web.js builds for any folder of a website.
+  const baseUrl = process.env.WEB_BASE_PLACEHOLDER;
+
   return {
     ...config,
+    ...(baseUrl && { experiments: { ...config.experiments, baseUrl } }),
     locales,
     plugins: config.plugins.map((plugin) =>
       plugin === 'expo-localization'

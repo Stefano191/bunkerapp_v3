@@ -184,10 +184,11 @@ export function ViewerStage({
     if (fingers.length === 0) return;
     const state = touch.get();
     const middle = { x: stage.width / 2, y: stage.height / 2 };
-    const ids = fingers
-      .map((finger) => finger.id)
-      .sort()
-      .join();
+    // No inline callbacks here: the React Compiler moves them out of the worklet, and
+    // calling them on the UI thread crashes the app on devices.
+    const down: number[] = [];
+    for (const finger of fingers) down.push(finger.id);
+    const ids = down.sort().join();
     const { centre, spread } = measure(fingers, middle);
     const multi = state.multi || fingers.length > 1;
     if (ids !== state.fingers || !state.moving) {

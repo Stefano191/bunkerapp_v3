@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { WithFlag } from '@/components/flag';
 import { Tappable } from '@/components/tappable';
 import type { NearbyHit } from '@/data/remote/api';
 import { useThumbnails } from '@/data/use-thumbnails';
@@ -53,9 +54,11 @@ export function UpcomingList({
           <AppText numberOfLines={1} style={styles.name}>
             {place.name}
           </AppText>
-          <AppText variant="small" muted numberOfLines={1}>
-            {[t(`app.status.${place.status}`), place.place].filter(Boolean).join(' · ')}
-          </AppText>
+          <WithFlag place={place.place} size={14}>
+            <AppText variant="small" muted numberOfLines={1}>
+              {[t(`app.status.${place.status}`), place.place].filter(Boolean).join(' · ')}
+            </AppText>
+          </WithFlag>
         </View>
         {live && metres !== null && (
           <View style={styles.way}>

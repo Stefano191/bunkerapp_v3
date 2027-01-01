@@ -1,6 +1,4 @@
 /** Small helpers shared by the web and native renderers of the server layers. */
-import { FLAG_CODES } from '@/domain/live-map';
-
 import type { PhotoBubble } from './map-contract';
 
 export const SERVER_INTERACTIVE = ['markers-circle', 'polygons'];
@@ -36,9 +34,6 @@ export function highlightVisited(
   });
 }
 
-export const flagUrl = (textureBase: string, code: string) =>
-  `${textureBase}/assets/img/flags/${code}.png`;
-export const isFlagImage = (id: string) => FLAG_CODES.includes(id);
 export const photoImageName = (id: number) => `photo-${id}`;
 /** Photo images kept loaded before those no longer in view are freed (about 20 kB each). */
 export const PHOTO_IMAGE_LIMIT = 300;

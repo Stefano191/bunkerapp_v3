@@ -4,13 +4,14 @@ import { FlatList, Linking, Pressable, ScrollView, StyleSheet, View } from 'reac
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { WithFlag } from '@/components/flag';
 import { Icon } from '@/components/icon';
 import { StateView } from '@/components/state-view';
 import { Tappable } from '@/components/tappable';
 import { useAsync } from '@/data/use-async';
 import { NEARBY_RADII_KM, type LocationExtras } from '@/domain/bunker-type';
+import { countryLabel } from '@/domain/countries';
 import { formatCoordinates, distanceMetres, formatDistance } from '@/domain/geo';
-import { builderKey, FLAG_CODES } from '@/domain/live-map';
 import {
   describePeriods,
   describePlace,
@@ -115,7 +116,7 @@ export function LocationDetails({
   fit,
 }: Props) {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { userPosition } = useExplore();
   const category =
     location.condition === 'demolished' && location.category === 'site'
@@ -131,6 +132,7 @@ export function LocationDetails({
         <DetailsHeader
           title={location.name}
           subtitle={`${category} · ${describePlace(location, t)}`}
+          country={location.country}
           onClose={onClose}
         />
       )}
@@ -157,11 +159,8 @@ export function LocationDetails({
         {location.builder && (
           <Field
             label={t('app.place.builtBy')}
-            value={
-              FLAG_CODES.includes(location.builder)
-                ? t(builderKey(location.builder))
-                : location.builder
-            }
+            value={countryLabel(location.builder, t, i18n.language)}
+            flag={location.builder}
           />
         )}
         <Field label={t('app.place.condition')} value={t(`app.conditions.${location.condition}`)} />
@@ -224,10 +223,13 @@ export function LocationDetails({
 function DetailsHeader({
   title,
   subtitle,
+  country,
   onClose,
 }: {
   title: string;
   subtitle: string;
+  /** Name of the country the place is in. */
+  country?: string;
   onClose?: () => void;
 }) {
   const { t } = useTranslation();
@@ -235,7 +237,9 @@ function DetailsHeader({
     <View style={styles.header}>
       <View style={styles.flex}>
         <AppText variant="title">{title}</AppText>
-        <AppText muted>{subtitle}</AppText>
+        <WithFlag place={country ?? subtitle}>
+          <AppText muted>{subtitle}</AppText>
+        </WithFlag>
       </View>
       {onClose && (
         <Button label={t('app.place.closeDetails')} icon="close" iconOnly pill onPress={onClose} />
@@ -350,12 +354,14 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Field({ label, value }: { label: string; value: string }) {
+function Field({ label, value, flag }: { label: string; value: string; flag?: string }) {
   return (
-    <AppText>
-      <AppText muted>{label}: </AppText>
-      {value}
-    </AppText>
+    <WithFlag code={flag}>
+      <AppText>
+        <AppText muted>{label}: </AppText>
+        {value}
+      </AppText>
+    </WithFlag>
   );
 }
 

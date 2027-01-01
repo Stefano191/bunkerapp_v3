@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,14 +7,15 @@ import Animated, { FadeInRight, ZoomIn } from 'react-native-reanimated';
 import { AppText } from '@/components/app-text';
 import { Banner } from '@/components/banner';
 import { Button } from '@/components/button';
+import { Flag, flagSource, WithFlag } from '@/components/flag';
 import { Icon } from '@/components/icon';
 import { Tappable } from '@/components/tappable';
 import { toLiveId } from '@/data/remote/mappers';
 import { formatCoordinates } from '@/domain/geo';
-import { FLAG_CODES, PLACE_TYPES, warKey, WARS } from '@/domain/live-map';
+import { PLACE_TYPES, warKey, WARS } from '@/domain/live-map';
+import { countryLabel, UNKNOWN_COUNTRY } from '@/domain/countries';
 import { TextField } from '@/features/contributions/common';
-import { BUILDER_CODES, builderLabelKey } from '@/features/contributions/new-location-form';
-import { textureBase } from '@/features/map/use-server-style';
+import { useBuilders } from '@/state/countries';
 import { radius, space, useTheme } from '@/theme';
 
 import { describeDrawing } from './pick';
@@ -195,11 +195,8 @@ function WarAndBuilder({ add, onInputFocus }: { add: AddPlace; onInputFocus?: ()
   const { t } = useTranslation();
   const { draft } = add;
   const [search, setSearch] = useState('');
-  const query = search.trim().toLowerCase();
-  const builders = BUILDER_CODES.map((code) => ({
-    code,
-    label: t(builderLabelKey(code)),
-  })).filter((builder) => !query || builder.label.toLowerCase().includes(query));
+  const builders = useBuilders(search);
+  const unknown = { code: UNKNOWN_COUNTRY, label: t('location_flag_countries.onbekend') };
 
   return (
     <>
@@ -228,7 +225,7 @@ function WarAndBuilder({ add, onInputFocus }: { add: AddPlace; onInputFocus?: ()
         onChangeText={setSearch}
       />
       <View style={styles.flags}>
-        {builders.map(({ code, label }) => (
+        {[...(search.trim() ? [] : [unknown]), ...builders].map(({ code, label }) => (
           <FlagChip
             key={code}
             code={code}
@@ -305,12 +302,10 @@ function FlagChip({
           backgroundColor: selected ? theme.primary : 'transparent',
         },
       ]}>
-      {FLAG_CODES.includes(code) && (
-        <Image
-          source={`${textureBase}/assets/img/flags/${code}.png`}
-          contentFit="cover"
-          style={styles.flagImage}
-        />
+      {flagSource(code) === undefined ? (
+        <Icon name="language" color={selected ? theme.onPrimary : theme.textMuted} size={22} />
+      ) : (
+        <Flag code={code} size={22} />
       )}
       <AppText variant="small" style={selected && { color: theme.onPrimary }}>
         {label}
@@ -320,7 +315,7 @@ function FlagChip({
 }
 
 function Review({ add }: { add: AddPlace }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const { draft, check } = add;
   const labels = {
@@ -345,7 +340,7 @@ function Review({ add }: { add: AddPlace }) {
     ['name', draft.name.trim() || '—', 'details'],
     ['description', draft.description.trim() || '—', 'details'],
     ['war', draft.war ? t(warKey(draft.war === 'onbekend' ? '' : draft.war)) : '—', 'war'],
-    ['builder', draft.builder ? t(builderLabelKey(draft.builder)) : '—', 'war'],
+    ['builder', draft.builder ? countryLabel(draft.builder, t, i18n.language) : '—', 'war'],
     ['type', type ? t(type.key) : '—', 'type'],
   ];
 
@@ -362,7 +357,9 @@ function Review({ add }: { add: AddPlace }) {
             <AppText variant="small" muted>
               {labels[field]}
             </AppText>
-            <AppText>{value}</AppText>
+            <WithFlag code={field === 'builder' ? (draft.builder ?? undefined) : undefined}>
+              <AppText>{value}</AppText>
+            </WithFlag>
           </View>
           <Icon name="edit" color={theme.textMuted} size={16} />
         </Tappable>
@@ -469,7 +466,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     overflow: 'hidden',
   },
-  flagImage: { width: 20, height: 14, borderRadius: 2 },
   summary: {
     flexDirection: 'row',
     alignItems: 'center',

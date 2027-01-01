@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 
 import { env } from '@/config/env';
 import { createRemoteApi, signIn as requestToken, type RemoteApi } from '@/data/remote/api';
+import { builderStore } from '@/domain/countries';
 import { tileAuth } from '@/services/tile-auth';
 import { tokenStore } from '@/storage/token-store';
 
@@ -78,6 +79,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => (token ? createRemoteApi({ baseUrl: env.apiUrl, token, onUnauthorized: expire }) : null),
     [token, expire],
   );
+
+  // Adds countries listed since the app was built; without it the built-in list is used.
+  useEffect(() => {
+    api?.countries().then(builderStore.add, () => undefined);
+  }, [api]);
 
   return (
     <SessionContext

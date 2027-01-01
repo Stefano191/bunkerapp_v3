@@ -1,46 +1,6 @@
 import { newLocationSchema } from '../../../bunkerapp_package/interfaces/new_location/new_location_interface';
 
 import type { NewLocation } from '@/data/remote/contributions';
-import { builderKey } from '@/domain/live-map';
-
-/** Builders the server accepts beyond those the map filters know about. */
-const MORE_BUILDERS: Record<string, string> = {
-  cn: 'China',
-  aw: 'Aruba',
-  ba: 'Bosnië and Herzegovina',
-  me: 'Montenegro',
-  mk: 'North Macedonië',
-  ma: 'Morocco',
-  ly: 'Libië',
-  'gb-sct': 'Schotland',
-  id: 'Indonesië',
-  yu: 'Joegoslavië',
-  al: 'Albanië',
-  my: 'Maleisië',
-  md: 'Moldavië',
-  tn: 'Tunesië',
-  ge: 'Georgië',
-  cy: 'Cyprus',
-  ph: 'Filipijnen',
-  kr: 'Zuid-Korea',
-  mc: 'Monaco',
-  za: 'Zuid-Afrika',
-  il: 'Israël',
-  eg: 'Egypte',
-  cw: 'Curacao',
-  sr: 'Suriname',
-  mt: 'Malta',
-};
-
-const MAIN_BUILDERS = (
-  'de nl fr be gb us ca pl ru it cz at ch dk no se fi es pt hu ro bg gr tr lu lv lt ee sk si ' +
-  'hr rs ua by ie ddr jp au nz navo jood'
-).split(' ');
-
-export const BUILDER_CODES = [...MAIN_BUILDERS, ...Object.keys(MORE_BUILDERS), 'onbekend'];
-
-export const builderLabelKey = (code: string) =>
-  MORE_BUILDERS[code] ? `location_flag_countries.${MORE_BUILDERS[code]}` : builderKey(code);
 
 /** GPS fixes less precise than this are not good enough to place a new point. */
 export const MAX_GPS_ACCURACY_METRES = 15;

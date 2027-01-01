@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { WithFlag } from '@/components/flag';
 import { Card } from '@/components/page';
 import { Tappable } from '@/components/tappable';
 import type { RemoteApi } from '@/data/remote/api';
@@ -193,9 +194,11 @@ function ReportCard({ report }: { report: Report }) {
         onPress={() => setExpanded((e) => !e)}>
         <AppText variant="heading">{report.name}</AppText>
         {report.place ? (
-          <AppText variant="small" muted>
-            {report.place}
-          </AppText>
+          <WithFlag place={report.place} size={14}>
+            <AppText variant="small" muted>
+              {report.place}
+            </AppText>
+          </WithFlag>
         ) : null}
         <AppText variant="small">
           {t(`admin.reports.reply.select_options.${status}`)} · {report.date}

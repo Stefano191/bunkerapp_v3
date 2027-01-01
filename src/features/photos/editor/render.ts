@@ -47,7 +47,8 @@ export function blocksFor(width: number, source: Size): number {
 
 const rectOf = (image: SkImage) => Skia.XYWHRect(0, 0, image.width(), image.height());
 
-function resample(image: SkImage, width: number, height: number, paint?: SkPaint): SkImage {
+// A paint is always given: on devices, Skia rejects `undefined` there.
+function resample(image: SkImage, width: number, height: number, paint = Skia.Paint()): SkImage {
   const surface = Skia.Surface.Make(width, height);
   if (!surface) throw new Error('No drawing surface');
   surface

@@ -600,7 +600,10 @@ const styles = StyleSheet.create({
   tabIcon: {
     width: 56,
     height: 32,
-    borderRadius: radius.pill,
+    // Half the height, and always coloured: Android squares a colour added later.
+    borderRadius: 16,
+    overflow: 'hidden',
+    backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },

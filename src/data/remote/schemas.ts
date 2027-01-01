@@ -10,6 +10,10 @@ const text = z
   .transform((v) => (v === null || v === undefined ? '' : String(v)));
 const count = z.coerce.number().catch(0);
 
+export const serverCountriesSchema = z.array(
+  z.object({ countryname: text, countrynameen: text, iso_code: text }),
+);
+
 export const searchSchema = z.array(
   z.object({
     id: z.number(),

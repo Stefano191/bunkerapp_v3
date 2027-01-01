@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/app-text';
 import { Banner } from '@/components/banner';
 import { Button } from '@/components/button';
+import { WithFlag } from '@/components/flag';
 import { Card } from '@/components/page';
 import { StateView } from '@/components/state-view';
 import type { RemoteApi } from '@/data/remote/api';
@@ -21,8 +22,8 @@ import {
   type PersonalData,
 } from '@/data/remote/webshop';
 import { useAsync } from '@/data/use-async';
+import { countryLabel } from '@/domain/countries';
 import { cartStore, useCart } from '@/features/webshop/cart-store';
-import { COUNTRY_KEYS } from '@/features/webshop/countries';
 import { DeliveryForm } from '@/features/webshop/delivery-form';
 import { Summary } from '@/features/webshop/summary';
 import { LoadError, WebshopPage } from '@/features/webshop/webshop-page';
@@ -150,7 +151,7 @@ function Review({ api, cart, data, email, onBack }: ReviewProps) {
     ['housenumber_ext', data.housenumber_ext],
     ['postal_code', data.postalcode],
     ['city', data.city],
-    ['country', t(`location_flag_countries.${COUNTRY_KEYS[data.country]}`)],
+    ['country', countryLabel(data.country, t, i18n.language)],
   ] as const;
 
   return (
@@ -160,10 +161,14 @@ function Review({ api, cart, data, email, onBack }: ReviewProps) {
         {details.map(
           ([label, value]) =>
             !!value && (
-              <AppText key={label}>
-                <AppText muted>{t(`webshop.webshop_popup_cart.steps.1.input.${label}`)}: </AppText>
-                {value}
-              </AppText>
+              <WithFlag key={label} code={label === 'country' ? data.country : undefined}>
+                <AppText>
+                  <AppText muted>
+                    {t(`webshop.webshop_popup_cart.steps.1.input.${label}`)}:{' '}
+                  </AppText>
+                  {value}
+                </AppText>
+              </WithFlag>
             ),
         )}
       </Card>

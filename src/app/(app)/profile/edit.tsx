@@ -16,10 +16,10 @@ import {
 } from '@/data/remote/profile';
 import { cleanPersonalData, DELIVERY_COUNTRIES, invalidFields } from '@/data/remote/webshop';
 import { useAsync } from '@/data/use-async';
+import { countryLabel } from '@/domain/countries';
 import { Notice, TextField } from '@/features/auth/text-field';
 import { profileChanged } from '@/features/profile/revision';
 import { SignedInPage } from '@/features/profile/signed-in-page';
-import { COUNTRY_KEYS } from '@/features/webshop/countries';
 import { space } from '@/theme';
 
 const LABELS = {
@@ -68,7 +68,7 @@ function Loader({ api }: { api: RemoteApi }) {
 }
 
 function Form({ api, user }: { api: RemoteApi; user: UserData }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [values, setValues] = useState(
     () => Object.fromEntries(PERSONAL_FIELDS.map((f) => [f, user[f]])) as PersonalData,
   );
@@ -131,7 +131,8 @@ function Form({ api, user }: { api: RemoteApi; user: UserData }) {
           <Button
             key={country}
             pill
-            label={t(`location_flag_countries.${COUNTRY_KEYS[country]}`)}
+            flag={country}
+            label={countryLabel(country, t, i18n.language)}
             selected={values.country === country}
             onPress={() => change('country', country)}
           />

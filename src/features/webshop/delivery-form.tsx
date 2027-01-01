@@ -17,9 +17,9 @@ import {
   type AddressMatch,
   type PersonalData,
 } from '@/data/remote/webshop';
+import { countryLabel } from '@/domain/countries';
 import { space } from '@/theme';
 
-import { COUNTRY_KEYS } from './countries';
 import { Field } from './field';
 
 type Props = {
@@ -40,7 +40,7 @@ const FIELDS = [
 ] as const;
 
 export function DeliveryForm({ api, initial, onSaved }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [data, setData] = useState<PersonalData>(initial);
   const [match, setMatch] = useState<AddressMatch | null>(null);
   const [matches, setMatches] = useState<AddressMatch[]>([]);
@@ -112,7 +112,8 @@ export function DeliveryForm({ api, initial, onSaved }: Props) {
           <Button
             key={country}
             pill
-            label={t(`location_flag_countries.${COUNTRY_KEYS[country]}`)}
+            flag={country}
+            label={countryLabel(country, t, i18n.language)}
             selected={data.country === country}
             onPress={() => edit('country', country)}
           />

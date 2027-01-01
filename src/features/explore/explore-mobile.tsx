@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { WithFlag } from '@/components/flag';
 import { SheetModal } from '@/components/sheet-modal';
 import { countActiveFilters, EMPTY_FILTERS } from '@/domain/filters';
 import { distanceMetres, formatDistance } from '@/domain/geo';
@@ -185,19 +186,29 @@ export function ExploreMobile({ model, add }: { model: ExploreModel; add: AddPla
             : ((selection.status === 'loading' && selection.preview?.title) ||
               t('app.explore.loadingPlace'))}
         </AppText>
-        <AppText variant="small" muted numberOfLines={1}>
-          {selection.status === 'loading' && selection.preview?.subtitle}
-          {selection.status === 'ready' &&
-            [
-              describePlace(selection.location, t),
-              model.userPosition &&
-                formatDistance(
-                  distanceMetres(model.userPosition, selection.location.coordinates),
-                ),
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-        </AppText>
+        <WithFlag
+          size={14}
+          place={
+            selection.status === 'ready'
+              ? selection.location.country
+              : selection.status === 'loading'
+                ? selection.preview?.subtitle
+                : undefined
+          }>
+          <AppText variant="small" muted numberOfLines={1}>
+            {selection.status === 'loading' && selection.preview?.subtitle}
+            {selection.status === 'ready' &&
+              [
+                describePlace(selection.location, t),
+                model.userPosition &&
+                  formatDistance(
+                    distanceMetres(model.userPosition, selection.location.coordinates),
+                  ),
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+          </AppText>
+        </WithFlag>
       </View>
       <Button
         label={t('app.common.close')}

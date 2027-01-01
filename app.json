@@ -8,11 +8,11 @@
     "scheme": "historicalwartracker",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.example.historicalwartracker",
+      "bundleIdentifier": "nl.bunkerapp.historicalwartracker",
       "supportsTablet": true
     },
     "android": {
-      "package": "com.example.historicalwartracker",
+      "package": "nl.bunkerapp.historicalwartracker",
       "permissions": ["android.permission.POST_NOTIFICATIONS"],
       "adaptiveIcon": {
         "backgroundColor": "#202124",

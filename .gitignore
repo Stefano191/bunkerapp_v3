@@ -49,3 +49,6 @@ example
 /android
 # and the build output of the local native modules
 /modules/*/android/build
+
+# temporary test folders
+.scratch*/

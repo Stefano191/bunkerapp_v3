@@ -9,12 +9,11 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Image } from 'react-native';
 
-import { FLAG_CODES } from '@/domain/live-map';
+import { flagSource } from '@/components/flag';
 
 import type { MapContent, PhotoBubble } from './map-contract';
 import {
   FILTERED_SOURCES,
-  flagUrl,
   PHOTO_IMAGE_LIMIT,
   PHOTO_SOURCE,
   photoCollection,
@@ -65,25 +64,22 @@ function usePhotoImages(photos: readonly PhotoBubble[]) {
 
 /** `beforeId` keeps the places under a layer drawn over them, such as a turn arrow. */
 export function PlaceLayers({ content, beforeId }: { content: MapContent; beforeId?: string }) {
-  const { sources, layers, filter, textureBase } = content;
-  const flagUrls = useMemo(
-    () => FLAG_CODES.map((code) => flagUrl(textureBase, code)),
-    [textureBase],
-  );
-  const fetchedFlags = useFetched(flagUrls);
-  const flags = useMemo(
-    () =>
-      Object.fromEntries(
-        FLAG_CODES.map((code, i) => [code, flagUrls[i]]).filter(([, url]) => fetchedFlags.has(url)),
-      ),
-    [flagUrls, fetchedFlags],
-  );
+  const { sources, layers, filter } = content;
+  // Country flags are added when a marker first needs one.
+  const [flags, setFlags] = useState<Record<string, number>>({});
+  const addFlag = ({ nativeEvent }: { nativeEvent: { image: string } }) => {
+    const id = nativeEvent.image;
+    const source = flagSource(id);
+    if (source !== undefined) {
+      setFlags((current) => (id in current ? current : { ...current, [id]: source }));
+    }
+  };
   const photos = usePhotoImages(content.photos);
   const photoData = useMemo(() => photoCollection(photos.ready), [photos.ready]);
 
   return (
     <>
-      <Images images={flags} />
+      <Images images={flags} onImageMissing={addFlag} />
       <Images key={photos.generation} images={photos.images} />
       {Object.entries(sources).map(([id, source]) =>
         id === PHOTO_SOURCE ? (

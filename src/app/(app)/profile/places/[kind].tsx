@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { WithFlag } from '@/components/flag';
 import { Icon } from '@/components/icon';
 import { Card } from '@/components/page';
 import { StateView } from '@/components/state-view';
@@ -63,9 +64,11 @@ function PlaceRow({ api, place }: { api: RemoteApi; place: PlaceEntry }) {
       <View style={styles.text}>
         <AppText style={styles.name}>{place.name}</AppText>
         {place.place !== '' && (
-          <AppText variant="small" muted>
-            {place.place}
-          </AppText>
+          <WithFlag place={place.place} size={14}>
+            <AppText variant="small" muted>
+              {place.place}
+            </AppText>
+          </WithFlag>
         )}
         {place.demolished && (
           <AppText variant="small" style={{ color: theme.warningText }}>

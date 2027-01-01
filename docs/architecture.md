@@ -119,11 +119,15 @@ A cached screen is not an offline map. Offline regions would use `OfflineManager
 
 ## Web deployment
 
-Development uses the Metro server as a proxy (`metro.config.js`). A deployed web build needs:
+Development uses the Metro server as a proxy (`metro.config.js`).
 
-1. The authentication service to allow the web app's origin (CORS), or same-origin hosting. Without it nobody can sign in, so nothing is usable.
-2. CORS headers on images, or same-origin hosting. Without them flags and round photos cannot be drawn on the map.
-3. A rewrite of unknown paths to `index.html`.
+`npm run build:web` writes `dist/`, which runs from any folder of a website. Expo only writes paths from the root of a site, so `scripts/build-web.js` rewrites them and `public/index.html` finds the folder from the address (a test checks that it knows every page). Upload all of `dist/`, including `.htaccess`, which sends reloaded and shared addresses to `index.html`; a server without Apache needs `try_files $uri $uri/ /<folder>/index.html;` in nginx instead. Do not name the folder after a page of the app, such as `chat` or `support`.
+
+Unless it is served from bunkerapp.nl itself, the server must also accept the website's address (CORS):
+
+1. The authentication service. Without it nobody can sign in, so nothing is usable.
+2. The chat's socket, including the `authorization` header. Without it the chat does not connect.
+3. Images and flags. Without it the map shows no round photos or flags.
 
 ## Trade-offs
 

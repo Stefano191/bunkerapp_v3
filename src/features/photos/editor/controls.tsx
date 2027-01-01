@@ -1,6 +1,6 @@
 /** Controls of the photo editor, which is dark in both colour schemes. */
 import { useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
 import {
   GestureDetector,
   useExclusiveGestures,
@@ -39,9 +39,9 @@ export function Action({
       aria-pressed={selected}
       disabled={disabled}
       onPress={onPress}
-      style={caption ? styles.captioned : styles.round}
+      style={caption ? styles.captioned : [styles.round, selected && styles.selected]}
       {...titled(label)}>
-      <View style={[caption && styles.round, selected && styles.selected]}>
+      <View style={caption && [styles.round, selected && styles.selected]}>
         <Icon name={icon} color={selected ? DARK.onPrimary : DARK.text} size={22} />
       </View>
       {caption && (
@@ -245,7 +245,13 @@ const styles = StyleSheet.create({
   sliderLabel: { color: DARK.textMuted },
   value: { color: DARK.textMuted, fontVariant: ['tabular-nums'], minWidth: 40, textAlign: 'right' },
   changed: { color: DARK.accent, fontWeight: '700' },
-  track: { height: 40, justifyContent: 'center', cursor: 'pointer' },
+  track: {
+    height: 40,
+    justifyContent: 'center',
+    cursor: 'pointer',
+    // Browsers may scroll past a slider, but not swipe or zoom with it.
+    ...(Platform.OS === 'web' && ({ touchAction: 'pan-y' } as object)),
+  },
   rail: {
     position: 'absolute',
     left: THUMB / 2,

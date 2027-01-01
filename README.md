@@ -46,6 +46,10 @@ npm test
 npm run build:web
 ```
 
+## Publish the web app
+
+`npm run build:web`, then upload everything in `dist/` (including the hidden `.htaccess`) to any folder of your website. The server must allow that website's address; see [web deployment](docs/architecture.md#web-deployment).
+
 ## Documentation
 
 - [Product research](docs/product-research.md)

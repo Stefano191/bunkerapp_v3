@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { WithFlag } from '@/components/flag';
 import { Icon } from '@/components/icon';
 import { StateView } from '@/components/state-view';
 import { Tappable } from '@/components/tappable';
@@ -103,9 +104,11 @@ export function LocationList({
               <AppText style={styles.title} numberOfLines={2}>
                 {item.title}
               </AppText>
-              <AppText variant="small" muted numberOfLines={1}>
-                {item.subtitle}
-              </AppText>
+              <WithFlag place={item.subtitle} size={14}>
+                <AppText variant="small" muted numberOfLines={1}>
+                  {item.subtitle}
+                </AppText>
+              </WithFlag>
             </View>
             {record?.favourite && <Icon name="favourite" color={theme.accent} size={18} filled />}
             {record?.visitedAt && <Icon name="visited" color={theme.accent} size={18} />}

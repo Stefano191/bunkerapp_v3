@@ -640,6 +640,8 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
+    // Presses reach the photo underneath.
+    pointerEvents: 'none',
   },
   check: { bottom: 6 },
   edited: { top: 6 },
