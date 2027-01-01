@@ -1,0 +1,3 @@
+[submodule "bunkerapp_package"]
+	path = bunkerapp_package
+	url = https://github.com/Historical-War-Tracker/bunkerapp_package.git

@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "Historical War Tracker",
+    "slug": "bunkerapp_v3",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/images/icon.png",
+    "scheme": "historicalwartracker",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.example.historicalwartracker",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.example.historicalwartracker",
+      "permissions": ["android.permission.POST_NOTIFICATIONS"],
+      "adaptiveIcon": {
+        "backgroundColor": "#202124",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#202124",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Historical War Tracker uses your location to show where you are on the map, how far away places are and to navigate to them.",
+          "locationAlwaysAndWhenInUsePermission": "Historical War Tracker uses your location to show where you are on the map, how far away places are and to navigate to them.",
+          "locationAlwaysPermission": "Historical War Tracker uses your location to show where you are on the map, how far away places are and to navigate to them.",
+          "isAndroidForegroundServiceEnabled": true,
+          "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      "expo-secure-store",
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Historical War Tracker reads the photos you choose so you can add them to a place.",
+          "cameraPermission": "Historical War Tracker uses the camera so you can photograph a place.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

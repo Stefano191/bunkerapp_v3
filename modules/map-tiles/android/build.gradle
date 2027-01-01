@@ -1,0 +1,33 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.maptiles'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.maptiles"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+// The map library's HTTP client is extended, so the same versions as it uses are compiled against.
+def maplibre = project(':maplibre_maplibre-react-native')
+def mapProperty = { name ->
+  rootProject.ext.has("org.maplibre.reactnative." + name)
+    ? rootProject.ext.get("org.maplibre.reactnative." + name)
+    : maplibre.findProperty("org.maplibre.reactnative." + name)
+}
+
+dependencies {
+  compileOnly 'com.facebook.react:react-android'
+  compileOnly maplibre
+  compileOnly "org.maplibre.gl:android-sdk-${mapProperty('nativeVariant')}:${mapProperty('nativeVersion')}"
+  compileOnly "com.squareup.okhttp3:okhttp:${mapProperty('okhttpVersion')}"
+}
